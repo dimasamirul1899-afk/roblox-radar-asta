@@ -1,6 +1,7 @@
 """Deterministic offline breakout radar using numeric snapshot evidence only."""
 import json
 import math
+import os
 from pathlib import Path
 from statistics import mean, median
 
@@ -64,11 +65,13 @@ def predict(snapshot):
 
 
 def main():
-    Path('/output').mkdir(exist_ok=True)
-    for source in sorted(Path('/input').glob('*.in')):
+    input_dir = Path(os.environ.get('MAKEFUN_INPUT_DIR', '/input'))
+    output_dir = Path(os.environ.get('MAKEFUN_OUTPUT_DIR', '/output'))
+    output_dir.mkdir(exist_ok=True)
+    for source in sorted(input_dir.glob('*.in')):
         snapshot = json.loads(source.read_text(encoding='utf-8'))
         answer = {'ranked': predict(snapshot)}
-        target = Path('/output') / (source.stem + '.out')
+        target = output_dir / (source.stem + '.out')
         target.write_text(json.dumps(answer, separators=(',', ':')) + '\n', encoding='utf-8')
 
 
